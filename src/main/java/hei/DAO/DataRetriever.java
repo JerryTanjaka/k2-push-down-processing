@@ -1,6 +1,7 @@
 package hei.DAO;
 import hei.modele.Marque;
 import hei.modele.VenduParMarque;
+import hei.modele.VenduParModele;
 import hei.util.DBConnection;
 
 import java.sql.Connection;
@@ -36,4 +37,29 @@ public class DataRetriever {
         }
     }
 
+    public VenduParModele getVenduParModele() {
+        VenduParModele vendu = new VenduParModele();
+        DBConnection dbConnection = new DBConnection();
+        String sql = """
+                SELECT
+                    SUM(CASE WHEN mv.modele = 'GETZ' THEN v.quantite ELSE 0 END) AS GETZ,
+                    SUM(CASE WHEN mv.modele = 'PRIDE' THEN v.quantite ELSE 0 END) AS PRIDE,
+                    SUM(CASE WHEN mv.modele = 'LACETTI' THEN v.quantite ELSE 0 END) AS LACETTI
+                FROM vente v
+                JOIN piece_auto pa ON v.id_piece_auto = pa.id
+                JOIN modele_voiture mv ON pa.id_modele_voiture = mv.id;
+                """;
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             ResultSet rs = preparedStatement.executeQuery()) {
+            while (rs.next()) {
+                vendu.setGETZ(rs.getInt("GETZ"));
+                vendu.setPRIDE(rs.getInt("PRIDE"));
+                vendu.setLACETTI(rs.getInt("LACETTI"));
+            }
+            return vendu;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
