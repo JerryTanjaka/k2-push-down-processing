@@ -62,4 +62,24 @@ public class DataRetriever {
             throw new RuntimeException(e);
         }
     }
+    public Double getVenduParKia() {
+        DBConnection dbConnection = new DBConnection();
+        String sql = """
+                SELECT SUM(v.quantite * pa.prix) AS prixTotalKIA
+                FROM vente v
+                JOIN piece_auto pa ON v.id_piece_auto = pa.id
+                JOIN modele_voiture mv ON pa.id_modele_voiture = mv.id
+                WHERE mv.marque = 'KIA';
+                """;
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             ResultSet rs = preparedStatement.executeQuery()) {
+            while (rs.next()) {
+                return rs.getDouble("prixTotalKIA");
+            }
+            return 0.0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
